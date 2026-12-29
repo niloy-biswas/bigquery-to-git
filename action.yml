@@ -1,0 +1,43 @@
+name: BigQuery to Git
+description: Mirror BigQuery views and scheduled queries into this repository
+
+inputs:
+  project:
+    description: GCP project ID
+    required: true
+  resource:
+    description: all, views or scheduled-queries
+    default: all
+  output-dir:
+    description: Folder that holds views/ and scheduled_queries/
+    default: "."
+  max-delete-percent:
+    description: Stop if more than this share of files would be deleted
+    default: "25"
+  dry-run:
+    description: Set to true to show the changes without writing or committing
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - name: Sync SQL files
+      shell: bash
+      env:
+        PYTHONPATH: ${{ github.action_path }}/src
+        PROJECT: ${{ inputs.project }}
+        RESOURCE: ${{ inputs.resource }}
+        OUTPUT_DIR: ${{ inputs.output-dir }}
+        MAX_DELETE_PERCENT: ${{ inputs.max-delete-percent }}
+        DRY_RUN: ${{ inputs.dry-run }}
+      run: |
+        args=("$RESOURCE" --project "$PROJECT" --output-dir "$OUTPUT_DIR" --max-delete-percent "$MAX_DELETE_PERCENT" --summary-file "$GITHUB_STEP_SUMMARY")
+        if [[ "$DRY_RUN" == "true" ]]; then args+=(--dry-run); fi
+        # Not `python3 -m`, which would import Python files from the checkout.
+        python3 "$PYTHONPATH/bigquery_to_git" "${args[@]}"
+
+    - name: Commit and push
+      if: inputs.dry-run != 'true'
+      shell: bash
+      working-directory: ${{ inputs.output-dir }}
+      run: '"$GITHUB_ACTION_PATH/commit.sh"'
