@@ -53,7 +53,8 @@ def check_delete_limit(plan: Plan, max_delete_percent: float) -> None:
             f"Refusing to delete {len(plan.deleted)} of {plan.existing_count} files "
             f"in {plan.directory}/ ({plan.delete_percent:.0f}%, limit "
             f"{max_delete_percent:g}%). Check access to BigQuery. If the deletions "
-            "are right, raise --max-delete-percent."
+            "are right, run again with a higher max-delete-percent (an input of the "
+            "GitHub Action, or --max-delete-percent on the command line)."
         )
 
 
