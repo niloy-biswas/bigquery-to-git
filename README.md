@@ -109,6 +109,8 @@ When a view or scheduled query is deleted in BigQuery, its file is deleted too. 
 
 You need Python 3.10 or newer and `bq` from the Google Cloud SDK, signed in with `gcloud auth login`.
 
+Your account needs `roles/bigquery.metadataViewer` and `roles/bigquery.user` on the project. Project owners need the first one too, because the Owner role does not include it.
+
 ```bash
 git clone https://github.com/niloy-biswas/bigquery-to-git
 pip install ./bigquery-to-git

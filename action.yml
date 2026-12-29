@@ -1,6 +1,10 @@
 name: BigQuery to Git
 description: Mirror BigQuery views and scheduled queries into this repository
 
+branding:
+  icon: database
+  color: blue
+
 inputs:
   project:
     description: GCP project ID
